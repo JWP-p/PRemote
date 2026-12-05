@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.icns binary
+.private export-ignore
+dist export-ignore
+private-output export-ignore
+diagnostics export-ignore
+screenshots export-ignore
