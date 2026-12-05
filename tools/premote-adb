@@ -1,0 +1,105 @@
+#!/bin/bash
+set -euo pipefail
+
+socket="$HOME/Library/Application Support/PRemote/Tailnet/android-adb.sock"
+
+request() {
+    if [ ! -S "$socket" ]; then
+        printf 'PRemote Android debugging is unavailable. Start PRemote on this Mac.\n' >&2
+        return 1
+    fi
+    local output
+    if ! output="$(/usr/bin/curl --silent --show-error --fail-with-body --max-time 12 \
+        --noproxy "*" --unix-socket "$socket" --request "$1" "http://localhost/$2" 2>&1)"; then
+        printf '%s\n' "$output" >&2
+        return 1
+    fi
+    printf '%s' "$output"
+}
+
+find_adb() {
+    if [ -n "${PREMOTE_ADB:-}" ] && [ -x "$PREMOTE_ADB" ]; then
+        printf '%s' "$PREMOTE_ADB"
+    elif command -v adb >/dev/null; then
+        command -v adb
+    elif [ -x "$HOME/Library/Android/sdk/platform-tools/adb" ]; then
+        printf '%s' "$HOME/Library/Android/sdk/platform-tools/adb"
+    else
+        printf 'Android Platform Tools are required. Set PREMOTE_ADB to the adb executable.\n' >&2
+        return 1
+    fi
+}
+
+case "${1:-status}" in
+    status)
+        status="$(request GET status)"
+        printf '%s\n' "$status"
+        ;;
+    pair)
+        adb="$(find_adb)"
+        address="$(request POST pair)"
+        "$adb" pair "$address"
+        ;;
+    connect)
+        adb="$(find_adb)"
+        address="$(request POST connect)"
+        if ! "$adb" connect "$address" >&2 || [ "$("$adb" -s "$address" get-state 2>/dev/null)" != device ]; then
+            printf 'Android did not authorize this Mac. Complete wireless ADB pairing first.\n' >&2
+            exit 1
+        fi
+        printf '%s\n' "$address"
+        ;;
+    disconnect)
+        request POST disconnect
+        ;;
+    usb-watch)
+        action="${2:-status}"
+        tools_dir="$(cd "$(dirname "$0")" && pwd)"
+        case "$action" in
+            enable)
+                adb="$(find_adb)"
+                exec /usr/bin/python3 "$tools_dir/premote-usb-watch.py" enable "$adb" "$tools_dir/premote-adb" "$tools_dir/premote-cellular.py"
+                ;;
+            status|disable)
+                exec /usr/bin/python3 "$tools_dir/premote-usb-watch.py" "$action"
+                ;;
+            *) exit 2 ;;
+        esac
+        ;;
+    phone)
+        shift
+        exec /usr/bin/python3 "$(dirname "$0")/premote-phone.py" "$@"
+        ;;
+    cellular)
+        case "${2:-status}" in
+            start|stop)
+                adb="$(find_adb)"
+                exec python3 "$(dirname "$0")/premote-cellular.py" "$2" "$adb"
+                ;;
+            status|device)
+                reply="$(request GET "cellular/${2:-status}")"
+                printf '%s\n' "$reply"
+                ;;
+            app|logs)
+                case "${3:-}" in
+                    premote|play-services|play-store|youtube|x|chatgpt|google-framework)
+                        reply="$(request GET "cellular/$2/$3")"
+                        printf '%s\n' "$reply"
+                        ;;
+                    *)
+                        printf 'Choose premote, play-services, play-store, youtube, x, chatgpt or google-framework.\n' >&2
+                        exit 2
+                        ;;
+                esac
+                ;;
+            *)
+                printf 'Usage: premote-adb cellular [start|stop|status|device|app NAME|logs NAME]\n' >&2
+                exit 2
+                ;;
+        esac
+        ;;
+    *)
+        printf 'Usage: premote-adb [status|pair|connect|disconnect|cellular|phone|usb-watch]\n' >&2
+        exit 2
+        ;;
+esac

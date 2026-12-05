@@ -1,0 +1,47 @@
+#include <windows.h>
+#include "resource.h"
+#pragma code_page(65001)
+
+IDI_APP_ICON ICON "PRemote.ico"
+IDR_BRAND_PNG RCDATA "BrandIcon.png"
+1 RT_MANIFEST "premote.manifest"
+
+IDD_PAIRING DIALOGEX 0, 0, 250, 111
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "生成 PRemote 配对二维码"
+FONT 9, "Microsoft YaHei UI"
+BEGIN
+    LTEXT "手机尚未入网时，请填入 Tailscale 的一次性入网密钥。已入网可留空。", -1, 12, 11, 226, 25
+    EDITTEXT IDC_AUTH_KEY, 12, 42, 226, 15, ES_PASSWORD | ES_AUTOHSCROLL
+    PUSHBUTTON "打开 Tailscale 密钥页", IDC_OPEN_KEYS, 12, 64, 93, 15
+    DEFPUSHBUTTON "生成二维码", IDOK, 125, 87, 54, 15
+    PUSHBUTTON "取消", IDCANCEL, 184, 87, 54, 15
+END
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 0,1,0,0
+ PRODUCTVERSION 0,1,0,0
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404b0"
+        BEGIN
+            VALUE "CompanyName", "PRemote"
+            VALUE "FileDescription", "PRemote Codex 专属远控主机"
+            VALUE "FileVersion", "0.1.0.0"
+            VALUE "InternalName", "PRemote"
+            VALUE "OriginalFilename", "PRemote.exe"
+            VALUE "ProductName", "PRemote"
+            VALUE "ProductVersion", "0.1"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0804, 1200
+    END
+END

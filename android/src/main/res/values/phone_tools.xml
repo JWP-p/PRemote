@@ -1,0 +1,4 @@
+<resources>
+    <string name="phone_tools_name">PRemote 手机看屏与点按</string>
+    <string name="phone_tools_accessibility">允许已配对的 电脑 在手机解锁时查看当前画面和点按。可在系统无障碍设置中随时关闭。</string>
+</resources>
