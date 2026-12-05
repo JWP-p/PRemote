@@ -66,10 +66,4 @@ jobs:
               "author": identity,
               "committer": identity,
           })
-          result = api("PATCH", "/git/refs/heads/main", {
-              "sha": commit["sha"],
-              "force": False,
-          })
-          if result["object"]["sha"] != commit["sha"]:
-              raise RuntimeError("The branch did not reach the reviewed source commit.")
-          print("Published reviewed source commit:", commit["sha"])
+          print("Prepared reviewed source commit:", commit["sha"])
